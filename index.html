@@ -1,315 +1,605 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Coffre magique – diaporama (6 étapes)</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffre magique – reveal cinématique</title>
   <style>
-    :root{
-      --bg:#0a0e16;
-      --fg:#eaf2ff;
-      --accent:#ffd166;
-      --brandRed:#e41d2e;
+    :root {
+      --bg: #070b14;
+      --fg: #eaf2ff;
+      --accent: #ffd166;
+      --brandRed: #e41d2e;
+      --electric: #6ca8ff;
+      --violet: #7a4cff;
+      --mint: #44ffdf;
     }
-    html,body{ height:100%; margin:0; background:radial-gradient(1000px 700px at 50% 5%, #141e2f 0%, var(--bg) 60%, #04070c 100%); color:var(--fg); font-family:Inter,system-ui,Segoe UI,Roboto,Arial; }
-    .stage{ width:100vw; height:100vh; display:grid; place-items:center; padding:12px; box-sizing:border-box; }
-    .screen{ aspect-ratio:16/9; width:min(96vw,1920px); position:relative; border-radius:24px; overflow:hidden; box-shadow:0 30px 90px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.04); background:linear-gradient(180deg,#0a0f19,#05070c); }
-    /* Top bar: lower z-index so images can slide above it */
-    .brand-top{ position:absolute; top:0; left:0; right:0; height:64px; background:linear-gradient(90deg, #000 0%, #111 50%, #000 100%); z-index:1; display:flex; align-items:center; padding:0 18px; gap:18px; }
-    .brand-badge{ display:flex; align-items:baseline; gap:6px; font-weight:800; letter-spacing:.02em; }
-    .brand-badge .circus{ color:var(--brandRed); font-size:22px; }
-    .brand-badge .poker{ color:#fff; font-size:18px; }
-    .brand-pattern{ display:flex; gap:6px; margin-left:auto; opacity:.85; }
-    .zig,.dot,.blk{ width:24px; height:24px; }
-    .blk{ background:#111; border:1px solid #222; }
-    .zig{ background:repeating-linear-gradient(135deg,#fff 0 4px,#fff0 4px 8px); mask: conic-gradient(from 45deg, #000 0 25%, #0000 0 100%); }
-    .dot{ background:radial-gradient(circle at 50% 50%, #fff 0 20%, #fff0 21%); }
-    /* Raise z-index of visual container so images appear above the top bar */
-    #visual{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; overflow:hidden; z-index:2; }
-    #stageImg{ width:80%; max-width:1000px; height:auto; }
-    #confetti-container{ position:absolute; top:0; left:0; right:0; bottom:0; pointer-events:none; overflow:hidden; z-index:3; }
-    .confetti{ position:absolute; width:8px; height:8px; background-color:#ffd166; opacity:0.9; border-radius:2px; animation: fall 3s linear forwards; }
-    @keyframes fall{ 0%{ transform:translateY(-10vh) rotate(0deg); opacity:1; } 100%{ transform:translateY(110vh) rotate(540deg); opacity:0; } }
-    /* The HUD (mode/tirage) has been removed in this version, replaced with a logo at top right */
-    .logo-top-right{
-      position:absolute;
-      top:76px;
-      right:12px;
-      z-index:7;
-      display:flex;
-      gap:6px;
-      font-weight:800;
-      letter-spacing:.02em;
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      color: var(--fg);
+      font-family: Inter, system-ui, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 50% -10%, #1a2a4c 0%, transparent 70%),
+        radial-gradient(900px 700px at 100% 100%, #2a1a44 0%, transparent 55%),
+        linear-gradient(180deg, #090f1f 0%, #05070c 55%, #03040a 100%);
+      overflow: hidden;
     }
-    .tag{ background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.08); padding:6px 10px; border-radius:10px; font-size:14px; }
-    /* Positionner les contrôles à gauche et transformer le bouton de tirage en roulette circulaire */
-    .controls{
-      position:absolute;
-      bottom:14px;
-      left:20px;
-      transform:none;
-      display:flex;
-      gap:12px;
-      z-index:6;
-      flex-wrap:wrap;
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 14px;
     }
-    button.primary{
-      background:linear-gradient(180deg,#ffb13b,#ff8b1f);
-      border:1px solid #c4731a;
-      color:#2a1600;
-      width:64px;
-      height:64px;
-      border-radius:50%;
-      padding:0;
-      font-size:14px;
-      font-weight:700;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      box-shadow:0 8px 18px rgba(255,140,31,.25);
-      cursor:pointer;
+
+    .screen {
+      aspect-ratio: 16 / 9;
+      width: min(96vw, 1920px);
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(140, 185, 255, 0.08), transparent 45%),
+        linear-gradient(180deg, #0b1225 0%, #060910 65%, #04060b 100%);
+      box-shadow:
+        0 28px 90px rgba(0, 0, 0, 0.56),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        inset 0 0 90px rgba(100, 130, 220, 0.08);
+      isolation: isolate;
     }
-    /* Classe appliquée pendant le tirage pour faire tourner la roulette */
-    button.primary.rotating{
-      animation: spin 1.2s linear infinite;
+
+    .brand-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 0 18px;
+      background: linear-gradient(90deg, #000 0%, #121212 50%, #000 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 10;
     }
-    @keyframes spin{
-      from{ transform: rotate(0deg); }
-      to{ transform: rotate(360deg); }
+
+    .brand-badge {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-weight: 900;
+      letter-spacing: .03em;
+      text-transform: uppercase;
     }
-    .mini{ background:rgba(255,255,255,.12); color:#ecf2ff; border:1px solid rgba(255,255,255,.18); padding:6px 10px; border-radius:8px; cursor:pointer; }
-    .mini:hover{ background:rgba(255,255,255,.18); }
-    .amount{ position:absolute; inset:0; display:grid; place-items:center; z-index:5; pointer-events:none; font-weight:900; letter-spacing:.02em; font-size:clamp(44px,6.6vw,110px); color:transparent; background: conic-gradient(from 0deg, #fff7cc, #ffe085, #ffc04d, #ffd766, #fff3b0, #fff7cc); -webkit-background-clip:text; background-clip:text; text-shadow:0 0 50px rgba(255,220,120,.25), 0 12px 28px rgba(0,0,0,.35); opacity:0; transform:translateY(10px) scale(.98); transition: all .7s cubic-bezier(.16,.9,.2,1); }
-    .amount.visible{ opacity:1; transform:translateY(0) scale(1); }
-    .amount span{ padding:.15em .35em; }
-    .brand-footer{ position:absolute; right:14px; bottom:12px; z-index:6; color:#fff; background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.12); padding:8px 12px; border-radius:10px; font-weight:800; letter-spacing:.02em; }
+
+    .brand-badge .circus { color: var(--brandRed); font-size: 24px; }
+    .brand-badge .poker { color: #fff; font-size: 18px; }
+
+    .brand-pattern {
+      margin-left: auto;
+      display: flex;
+      gap: 7px;
+      opacity: 0.9;
+    }
+
+    .zig, .dot, .blk { width: 24px; height: 24px; }
+    .blk { background: #111; border: 1px solid #262626; }
+    .zig { background: repeating-linear-gradient(135deg, #fff 0 4px, #fff0 4px 8px); mask: conic-gradient(from 45deg, #000 0 25%, #0000 0 100%); }
+    .dot { background: radial-gradient(circle at 50% 50%, #fff 0 20%, #fff0 21%); }
+
+    #visual {
+      position: absolute;
+      inset: 68px 0 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .fx-grid,
+    .fx-vignette,
+    .fx-light,
+    .fx-noise,
+    .fx-shock {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .fx-grid {
+      background:
+        linear-gradient(to right, rgba(255, 255, 255, .04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, .04) 1px, transparent 1px);
+      background-size: 44px 44px;
+      opacity: .15;
+      mix-blend-mode: soft-light;
+      transform: perspective(1000px) rotateX(58deg) scale(1.4) translateY(40%);
+      transform-origin: center bottom;
+    }
+
+    .fx-vignette {
+      background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, .65) 100%);
+      z-index: 2;
+    }
+
+    .fx-light {
+      background:
+        radial-gradient(circle at var(--lx, 50%) 20%, rgba(130, 185, 255, .4) 0%, rgba(130, 185, 255, 0) 50%),
+        radial-gradient(circle at var(--lx2, 50%) 72%, rgba(255, 140, 70, .2) 0%, rgba(255, 140, 70, 0) 44%);
+      mix-blend-mode: screen;
+      opacity: .58;
+      transition: opacity .4s ease;
+      z-index: 4;
+    }
+
+    .fx-noise {
+      opacity: .12;
+      background-image: radial-gradient(rgba(255, 255, 255, .8) 0.6px, transparent 0.6px);
+      background-size: 2px 2px;
+      mix-blend-mode: overlay;
+      animation: noiseShift .16s steps(2) infinite;
+      z-index: 4;
+    }
+
+    @keyframes noiseShift {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(1px, -1px); }
+      100% { transform: translate(-1px, 1px); }
+    }
+
+    .fx-shock {
+      background: radial-gradient(circle at center, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, 0) 60%);
+      opacity: 0;
+      transform: scale(.6);
+      z-index: 6;
+    }
+
+    #stageImg {
+      width: min(76%, 1020px);
+      max-height: 78%;
+      object-fit: contain;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: drop-shadow(0 26px 28px rgba(0, 0, 0, .55));
+      z-index: 5;
+      will-change: transform, filter, opacity;
+    }
+
+    .cinematic-running #stageImg {
+      animation: floaty 1.6s ease-in-out infinite;
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px) scale(1.01); }
+      50% { transform: translateY(-5px) scale(1.02); }
+    }
+
+    .hud {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 14px;
+      z-index: 11;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .primary {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-weight: 900;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #2c1900;
+      background: linear-gradient(135deg, #ffe38a, #ffae35 44%, #ff7f1c);
+      box-shadow: 0 16px 34px rgba(255, 152, 27, .3), inset 0 0 0 1px rgba(255, 255, 255, .48);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .primary:hover { transform: translateY(-2px); }
+    .primary:active { transform: translateY(0); }
+
+    .primary.running {
+      animation: pulseBtn .65s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { box-shadow: 0 12px 30px rgba(255, 154, 41, .35), inset 0 0 0 1px rgba(255, 255, 255, .5); }
+      50% { box-shadow: 0 20px 46px rgba(255, 120, 30, .48), inset 0 0 0 1px rgba(255, 255, 255, .7); }
+    }
+
+    .progress-wrap {
+      width: min(360px, 52vw);
+      display: grid;
+      gap: 7px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      color: rgba(233, 244, 255, .86);
+    }
+
+    .progress {
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, .14);
+      border: 1px solid rgba(255, 255, 255, .2);
+    }
+
+    .progress > i {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #64b0ff, #8b7dff, #ffd166);
+      box-shadow: 0 0 20px rgba(115, 152, 255, .8);
+      transition: width .32s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .amount {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 7;
+      opacity: 0;
+      transform: scale(.65) translateY(32px);
+      transition: opacity .3s ease;
+    }
+
+    .amount.visible {
+      opacity: 1;
+      animation: revealAmount 900ms cubic-bezier(.12, .84, .2, 1) both;
+    }
+
+    @keyframes revealAmount {
+      0% { transform: scale(.6) translateY(24px); filter: blur(12px); }
+      60% { transform: scale(1.11) translateY(-8px); filter: blur(0); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .amount span {
+      padding: .15em .35em;
+      font-size: clamp(60px, 8.7vw, 145px);
+      font-weight: 1000;
+      letter-spacing: .02em;
+      color: transparent;
+      background: conic-gradient(from 10deg, #fff6c8, #ffd166, #ff9d2f, #ffd166, #fff6c8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      text-shadow:
+        0 0 55px rgba(255, 206, 108, .48),
+        0 18px 40px rgba(0, 0, 0, .45);
+    }
+
+    #confetti-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+      opacity: .95;
+      will-change: transform, opacity;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translate3d(var(--sx), -12vh, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 1; }
+      100% { transform: translate3d(var(--ex), 112vh, 0) rotate(var(--rot)); opacity: 0; }
+    }
+
+    .brand-footer {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 12;
+      color: #fff;
+      background: rgba(0, 0, 0, .42);
+      border: 1px solid rgba(255, 255, 255, .14);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 900;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
   </style>
 </head>
 <body>
   <div class="stage">
-    <div class="screen">
+    <div class="screen" id="screen">
       <div class="brand-top">
-        <div class="brand-badge"><span class="circus">Circus</span><span class="poker">POKER</span></div>
+        <div class="brand-badge"><span class="circus">Circus</span><span class="poker">Poker</span></div>
         <div class="brand-pattern">
           <div class="blk"></div><div class="zig"></div><div class="dot"></div><div class="blk" style="background:var(--brandRed)"></div>
         </div>
       </div>
+
       <div id="visual">
-        <!-- l'image affichée change selon les étapes -->
-        <img id="stageImg" src="01.png" alt="Coffre animation"/>
+        <div class="fx-grid"></div>
+        <img id="stageImg" src="01.png" alt="Animation coffre" />
+        <div class="fx-light" id="fxLight"></div>
+        <div class="fx-noise"></div>
+        <div class="fx-vignette"></div>
+        <div class="fx-shock" id="fxShock"></div>
         <div id="confetti-container"></div>
       </div>
-      <!-- Logo affiché en haut à droite à la place des textes mode/tirage -->
-      <div class="logo-top-right brand-badge"><span class="circus">Circus</span><span class="poker">POKER</span></div>
-      <div class="amount" id="amount"><span>€1&nbsp;000</span></div>
-      <div class="brand-footer">MYSTERY BOUNTY&nbsp;?</div>
-      <div class="controls">
-        <button class="primary" id="drawBtn">Tirer au sort (1..10)</button>
+
+      <div class="amount" id="amount"><span>€1 000</span></div>
+
+      <div class="hud">
+        <div class="controls">
+          <button class="primary" id="drawBtn">Lancer le reveal</button>
+        </div>
+        <div class="progress-wrap">
+          <span>Sequence de reveal</span>
+          <div class="progress"><i id="progressFill"></i></div>
+        </div>
       </div>
+
+      <div class="brand-footer">Mystery Bounty</div>
     </div>
   </div>
+
   <script>
-    // Liste des images dans l'ordre correct
     const stepImages = ['01.png', '02.png', '04.png', '05.png', '08.png', '09.png'];
-    
-    // Différents montants disponibles au tirage
-    const variants = [ 
-      { id:1, amount:"€10" }, 
-      { id:2, amount:"€25" }, 
-      { id:3, amount:"€50" }, 
-      { id:4, amount:"€75" }, 
-      { id:5, amount:"€100" }, 
-      { id:6, amount:"€150" }, 
-      { id:7, amount:"€250" }, 
-      { id:8, amount:"€500" }, 
-      { id:9, amount:"€1\u202F000" }, 
-      { id:10, amount:"€5\u202F000" } 
+
+    const variants = [
+      { id: 1, amount: '€10' },
+      { id: 2, amount: '€25' },
+      { id: 3, amount: '€50' },
+      { id: 4, amount: '€75' },
+      { id: 5, amount: '€100' },
+      { id: 6, amount: '€150' },
+      { id: 7, amount: '€250' },
+      { id: 8, amount: '€500' },
+      { id: 9, amount: '€1\u202f000' },
+      { id: 10, amount: '€5\u202f000' }
     ];
-    
+
+    const screen = document.getElementById('screen');
     const drawBtn = document.getElementById('drawBtn');
+    const stageImg = document.getElementById('stageImg');
     const amountEl = document.getElementById('amount');
     const confettiContainer = document.getElementById('confetti-container');
-    const stageImg = document.getElementById('stageImg');
-    
-    // Préchargement des images pour une animation plus fluide
+    const progressFill = document.getElementById('progressFill');
+    const fxLight = document.getElementById('fxLight');
+    const fxShock = document.getElementById('fxShock');
+
+    let audioCtx;
+
     function preloadImages() {
-      stepImages.forEach(src => {
+      stepImages.forEach((src) => {
         const img = new Image();
         img.src = src;
       });
     }
-    preloadImages();
-    
-    // Générer des confettis colorés
-    function generateConfetti(count=150){
-      confettiContainer.innerHTML = '';
-      const colors = ['#ffd166','#f28c28','#e41d2e','#6c9bd2','#8ac926','#ffde3f','#e06c9f'];
-      for(let i=0; i<count; i++){
-        const c = document.createElement('div');
-        c.classList.add('confetti');
-        const size = 6 + Math.random()*6;
-        c.style.width = c.style.height = size + 'px';
-        c.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
-        c.style.left = Math.random()*100 + '%';
-        const dur = 2 + Math.random()*1.5;
-        const delay = Math.random()*0.5;
-        c.style.animationDuration = dur + 's';
-        c.style.animationDelay = delay + 's';
-        confettiContainer.appendChild(c);
-      }
+
+    function setProgress(percent) {
+      progressFill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
     }
-    
-    // Son chime pour accompagner l'animation
-    let audioCtx;
-    function playChime(){
-      try{
-        if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function randomBetween(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function pulseShock() {
+      fxShock.animate(
+        [
+          { opacity: 0.0, transform: 'scale(0.55)' },
+          { opacity: 0.95, transform: 'scale(1.0)' },
+          { opacity: 0.0, transform: 'scale(1.8)' }
+        ],
+        { duration: 540, easing: 'cubic-bezier(.22,1,.36,1)' }
+      );
+    }
+
+    function animateSpotlights() {
+      let frames = 0;
+      const interval = setInterval(() => {
+        frames += 1;
+        fxLight.style.setProperty('--lx', `${25 + Math.random() * 50}%`);
+        fxLight.style.setProperty('--lx2', `${15 + Math.random() * 70}%`);
+        if (frames > 16) clearInterval(interval);
+      }, 170);
+    }
+
+    function playSuspense(totalDurationMs) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const now = audioCtx.currentTime;
-        function tone(f,s,d,v=0.06){
+        const dur = totalDurationMs / 1000;
+
+        const drone = audioCtx.createOscillator();
+        const droneGain = audioCtx.createGain();
+        drone.type = 'sawtooth';
+        drone.frequency.setValueAtTime(130, now);
+        drone.frequency.exponentialRampToValueAtTime(420, now + dur * 0.8);
+        droneGain.gain.setValueAtTime(0.0001, now);
+        droneGain.gain.exponentialRampToValueAtTime(0.18, now + dur * 0.25);
+        droneGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        drone.connect(droneGain).connect(audioCtx.destination);
+        drone.start(now);
+        drone.stop(now + dur + 0.02);
+
+        const tickInterval = 160;
+        let elapsed = 0;
+        const timer = setInterval(() => {
+          elapsed += tickInterval;
           const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now + s);
-          g.gain.setValueAtTime(0, now + s);
-          g.gain.linearRampToValueAtTime(v, now + s + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + s + d);
-          osc.connect(g).connect(audioCtx.destination);
-          osc.start(now + s);
-          osc.stop(now + s + d + 0.05);
-        }
-        tone(880, 0, 0.25);
-        tone(1320, 0.08, 0.25);
-        tone(1760, 0.16, 0.3, 0.04);
-      } catch(e){}
-    }
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.value = randomBetween(450, 860);
+          gain.gain.value = 0.05;
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.09);
 
-    // Musique de suspense
-    function playSuspenseMusic(totalDurationMs){
-      try{
-        if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        const now = audioCtx.currentTime;
-        const durSec = totalDurationMs / 1000;
-        // fréquence de départ et d'arrivée
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.linearRampToValueAtTime(660, now + durSec * 0.8);
-        // enveloppe d'amplitude : montée progressive, maintien, puis décroissance
-        gain.gain.setValueAtTime(0.0, now);
-        gain.gain.linearRampToValueAtTime(0.25, now + durSec * 0.2);
-        gain.gain.setValueAtTime(0.25, now + durSec * 0.8);
-        gain.gain.linearRampToValueAtTime(0.0, now + durSec);
-        osc.start(now);
-        // arrêter l'oscillateur à la fin
-        osc.stop(now + durSec);
-        // déclencher le son de jackpot (chime) juste après la fin
-        setTimeout(() => { playChime(); }, totalDurationMs + 50);
-      } catch(e){}
-    }
-    
-    // Animation corrigée avec la somme apparaissant en même temps que l'image 09
-    function animateSteps(callback){
-      // Séquence correcte: 01 -> 02 -> 04 -> 05 -> 08 -> 09
-      // On commence à l'index 1 (02) car l'image 01 est déjà affichée
-      
-      let currentIndex = 1; // Commencer à l'image 02
-      const totalSteps = stepImages.length - 1; // Nombre de transitions
-      
-      function nextStep() {
-        if (currentIndex <= totalSteps) {
-          // Changer d'image sans transition d'opacité
-          stageImg.src = stepImages[currentIndex];
-          
-          // Si c'est la dernière image (09), afficher la somme immédiatement
-          if (currentIndex === 5) { // Index 5 = image 09
-            amountEl.classList.add('visible');
-            if (callback) callback();
-            return; // Arrêter la séquence
+          if (elapsed >= totalDurationMs) {
+            clearInterval(timer);
+            playJackpotStab();
           }
-          
-          // Délais variables selon l'étape
-          let delay;
-          switch(currentIndex) {
-            case 1: // Image 02 -> attendre 300ms avant de passer à 04
-              delay = 300;
-              break;
-            case 2: // Image 04 -> attendre 400ms avant de passer à 05
-              delay = 400;
-              break;
-            case 3: // Image 05 -> attendre 500ms avant de passer à 08
-              delay = 500;
-              break;
-            case 4: // Image 08 -> attendre 600ms avant de passer à 09
-              delay = 600;
-              break;
-            default:
-              delay = 400;
-          }
-          
-          currentIndex++;
-          setTimeout(nextStep, delay);
-        }
+        }, tickInterval);
+      } catch (e) {
+        // audio optionnel
       }
-      
-      // Démarrer l'animation
-      setTimeout(nextStep, 200); // Petit délai initial
     }
 
-    // Lancer un tirage
-    function startDraw(selectedVariant=null){
-      if(drawBtn.disabled) return;
-      
-      drawBtn.disabled = true;
-      drawBtn.classList.add('rotating');
-      const variant = selectedVariant || variants[Math.floor(Math.random()*variants.length)];
-      
-      // Masquer le montant et définir le nouveau
-      amountEl.classList.remove('visible');
-      setTimeout(() => {
-        amountEl.querySelector('span').textContent = variant.amount;
-      }, 10);
-      
-      // Durée totale de l'animation : 200 + 300 + 400 + 500 + 600 = 2000ms
-      const suspenseDuration = 2000 + 600; // Délais cumulés + marge
-      playSuspenseMusic(suspenseDuration);
-      
-      // Lancer la séquence d'images
-      animateSteps(() => {
-        generateConfetti();
-        
-        // Après un délai, réinitialiser
-        setTimeout(() => {
-          // Revenir à l'image de départ
-          stageImg.src = stepImages[0];
-          // Cacher le montant
-          amountEl.classList.remove('visible');
-          // Réactiver le bouton
-          drawBtn.disabled = false;
-          drawBtn.classList.remove('rotating');
-        }, 6000);
-      });
+    function playJackpotStab() {
+      try {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [880, 1175, 1568].forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.04);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.08 - i * 0.016, now + i * 0.06 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.35);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now + i * 0.04);
+          osc.stop(now + i * 0.08 + 0.4);
+        });
+      } catch (e) {
+        // no-op
+      }
     }
-    
+
+    function generateConfetti(count = 260) {
+      confettiContainer.innerHTML = '';
+      const colors = ['#ffd166', '#ff9f1c', '#ff4f4f', '#44d4ff', '#91ff7a', '#bc8cff'];
+      for (let i = 0; i < count; i += 1) {
+        const particle = document.createElement('div');
+        particle.className = 'confetti';
+        const size = randomBetween(5, 12);
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size * randomBetween(0.5, 1.2)}px`;
+        particle.style.left = `${randomBetween(-10, 110)}%`;
+        particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.setProperty('--sx', `${randomBetween(-40, 30)}px`);
+        particle.style.setProperty('--ex', `${randomBetween(-160, 160)}px`);
+        particle.style.setProperty('--rot', `${randomBetween(280, 980)}deg`);
+        particle.style.animationDuration = `${randomBetween(1.8, 3.8)}s`;
+        particle.style.animationDelay = `${randomBetween(0, 0.5)}s`;
+        confettiContainer.appendChild(particle);
+      }
+    }
+
+    function cinematicFramePulse(index) {
+      const strength = 1 + index * 0.015;
+      stageImg.animate(
+        [
+          { transform: `translateY(0px) scale(${strength})`, filter: 'drop-shadow(0 20px 24px rgba(0,0,0,.45)) blur(0px)' },
+          { transform: `translateY(-3px) scale(${strength + 0.03})`, filter: 'drop-shadow(0 26px 30px rgba(0,0,0,.55)) blur(0.2px)' },
+          { transform: `translateY(0px) scale(${strength})`, filter: 'drop-shadow(0 20px 24px rgba(0,0,0,.45)) blur(0px)' }
+        ],
+        { duration: 220, easing: 'ease-out' }
+      );
+    }
+
+    function resetScene() {
+      screen.classList.remove('cinematic-running');
+      drawBtn.disabled = false;
+      drawBtn.classList.remove('running');
+      stageImg.src = stepImages[0];
+      amountEl.classList.remove('visible');
+      setProgress(0);
+      confettiContainer.innerHTML = '';
+    }
+
+    function runCinematicReveal(variant) {
+      const sequence = [
+        { index: 1, delay: 210 },
+        { index: 2, delay: 300 },
+        { index: 3, delay: 420 },
+        { index: 4, delay: 560 },
+        { index: 5, delay: 760 }
+      ];
+
+      let cursor = 0;
+
+      function nextStep() {
+        if (cursor >= sequence.length) return;
+        const step = sequence[cursor];
+        stageImg.src = stepImages[step.index];
+        cinematicFramePulse(cursor + 1);
+        setProgress(((cursor + 1) / sequence.length) * 100);
+
+        if (step.index === 5) {
+          pulseShock();
+          amountEl.querySelector('span').textContent = variant.amount;
+          amountEl.classList.add('visible');
+          generateConfetti();
+          setTimeout(resetScene, 4600);
+          return;
+        }
+
+        cursor += 1;
+        setTimeout(nextStep, step.delay);
+      }
+
+      setTimeout(nextStep, 170);
+    }
+
+    function startDraw(selectedVariant = null) {
+      if (drawBtn.disabled) return;
+
+      drawBtn.disabled = true;
+      drawBtn.classList.add('running');
+      screen.classList.add('cinematic-running');
+      amountEl.classList.remove('visible');
+      confettiContainer.innerHTML = '';
+      setProgress(0);
+
+      const variant = selectedVariant || variants[Math.floor(Math.random() * variants.length)];
+      const totalDurationMs = 2700;
+      animateSpotlights();
+      playSuspense(totalDurationMs);
+      runCinematicReveal(variant);
+    }
+
     drawBtn.addEventListener('click', () => startDraw());
 
-    // Permettre de passer en plein écran en appuyant sur la flèche vers le haut
     document.addEventListener('keydown', (e) => {
-      if(e.key === 'ArrowUp'){
+      if (e.code === 'Space') {
+        e.preventDefault();
+        startDraw();
+      }
+      if (e.key === 'ArrowUp') {
         const elem = document.documentElement;
-        if(!document.fullscreenElement){
-          if(elem.requestFullscreen){
-            elem.requestFullscreen().catch(() => {});
-          }
+        if (!document.fullscreenElement) {
+          elem.requestFullscreen?.().catch(() => {});
         } else {
-          if(document.exitFullscreen){
-            document.exitFullscreen().catch(() => {});
-          }
+          document.exitFullscreen?.().catch(() => {});
         }
       }
     });
+
+    preloadImages();
   </script>
 
 <script>
@@ -546,7 +836,5 @@
   window.addEventListener("load", checkLicense);
 })();
 </script>
-
-
 </body>
 </html>
